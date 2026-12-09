@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'screens/formulario_screen.dart';
+
 void main() {
   runApp(const MyApp());
 }
@@ -16,10 +18,7 @@ class MyApp extends StatelessWidget {
         colorSchemeSeed: Colors.deepPurple,
         useMaterial3: true,
       ),
-      home: Scaffold(
-        appBar: AppBar(title: const Text('Registro Festival')),
-        body: const Center(child: Text('Práctica 4 - IPC')),
-      ),
+      home: const FormularioScreen(),
     );
   }
 }
