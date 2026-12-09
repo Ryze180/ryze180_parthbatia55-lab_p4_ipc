@@ -1,25 +1,27 @@
-// Textos que se muestran para cada valor de los desplegables
+import '../generated/l10n/app_localizations.dart';
 
-String nombreTipoEntrada(String clave) {
+// Textos traducidos para cada valor de los desplegables
+
+String nombreTipoEntrada(AppLocalizations t, String clave) {
   switch (clave) {
     case 'vip':
-      return 'VIP';
+      return t.ticketVip;
     case 'abono':
-      return 'Abono 3 días';
+      return t.ticketPass;
     default:
-      return 'General';
+      return t.ticketGeneral;
   }
 }
 
-String nombreZona(String clave) {
+String nombreZona(AppLocalizations t, String clave) {
   switch (clave) {
     case 'gradaA':
-      return 'Grada A';
+      return t.zoneStandA;
     case 'gradaB':
-      return 'Grada B';
+      return t.zoneStandB;
     case 'palco':
-      return 'Palco';
+      return t.zoneBox;
     default:
-      return 'Pista';
+      return t.zoneFloor;
   }
 }

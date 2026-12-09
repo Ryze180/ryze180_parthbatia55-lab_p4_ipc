@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../generated/l10n/app_localizations.dart';
 import '../models/registro.dart';
 import '../utils/etiquetas.dart';
 
@@ -13,6 +14,7 @@ class ResumenScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
     final tamano = MediaQuery.of(context).size;
     // El tamaño de la foto depende del lado más corto de la pantalla
     final radioFoto = (tamano.shortestSide * 0.18).clamp(40.0, 90.0);
@@ -20,7 +22,7 @@ class ResumenScreen extends StatelessWidget {
     final anchoMaximo = tamano.width > 900 ? 800.0 : double.infinity;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Registro completado')),
+      appBar: AppBar(title: Text(t.summaryTitle)),
       body: OrientationBuilder(
         builder: (context, orientacion) {
           final esHorizontal = orientacion == Orientation.landscape;
@@ -36,17 +38,17 @@ class ResumenScreen extends StatelessWidget {
                         children: [
                           Expanded(
                             flex: 2,
-                            child: _cabecera(context, radioFoto),
+                            child: _cabecera(context, t, radioFoto),
                           ),
                           const SizedBox(width: 16),
-                          Expanded(flex: 3, child: _tarjetaDatos()),
+                          Expanded(flex: 3, child: _tarjetaDatos(t)),
                         ],
                       )
                     : Column(
                         children: [
-                          _cabecera(context, radioFoto),
+                          _cabecera(context, t, radioFoto),
                           const SizedBox(height: 16),
-                          _tarjetaDatos(),
+                          _tarjetaDatos(t),
                         ],
                       ),
               ),
@@ -58,7 +60,8 @@ class ResumenScreen extends StatelessWidget {
   }
 
   // Foto de perfil, saludo y botón para volver
-  Widget _cabecera(BuildContext context, double radioFoto) {
+  Widget _cabecera(
+      BuildContext context, AppLocalizations t, double radioFoto) {
     return Column(
       children: [
         CircleAvatar(
@@ -67,7 +70,7 @@ class ResumenScreen extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         Text(
-          '¡Ya estás dentro!',
+          t.summaryHeader,
           style: Theme.of(context).textTheme.headlineSmall,
           textAlign: TextAlign.center,
         ),
@@ -75,49 +78,49 @@ class ResumenScreen extends StatelessWidget {
         FilledButton.icon(
           onPressed: () => Navigator.pop(context),
           icon: const Icon(Icons.add),
-          label: const Text('Nuevo registro'),
+          label: Text(t.newRegistration),
         ),
       ],
     );
   }
 
-  Widget _tarjetaDatos() {
+  Widget _tarjetaDatos(AppLocalizations t) {
     return Card(
       child: Column(
         children: [
           ListTile(
             leading: const Icon(Icons.person),
-            title: const Text('Nombre'),
+            title: Text(t.nameLabel),
             subtitle: Text(registro.nombre),
           ),
           ListTile(
             leading: const Icon(Icons.email),
-            title: const Text('Correo'),
+            title: Text(t.emailLabel),
             subtitle: Text(registro.email),
           ),
           ListTile(
             leading: const Icon(Icons.phone),
-            title: const Text('Teléfono'),
+            title: Text(t.phoneLabel),
             subtitle: Text(registro.telefono),
           ),
           ListTile(
             leading: const Icon(Icons.calendar_today),
-            title: const Text('Fecha del evento'),
+            title: Text(t.eventDateLabel),
             subtitle: Text(registro.fechaFormateada),
           ),
           ListTile(
             leading: const Icon(Icons.confirmation_number),
-            title: const Text('Entrada'),
-            subtitle: Text(nombreTipoEntrada(registro.tipoEntrada)),
+            title: Text(t.ticketTypeLabel),
+            subtitle: Text(nombreTipoEntrada(t, registro.tipoEntrada)),
           ),
           ListTile(
             leading: const Icon(Icons.event_seat),
-            title: const Text('Zona'),
-            subtitle: Text(nombreZona(registro.zona)),
+            title: Text(t.zoneLabel),
+            subtitle: Text(nombreZona(t, registro.zona)),
           ),
           ListTile(
             leading: const Icon(Icons.euro),
-            title: const Text('Precio'),
+            title: Text(t.priceLabel),
             subtitle: Text('${registro.precio.toStringAsFixed(2)} €'),
           ),
         ],
