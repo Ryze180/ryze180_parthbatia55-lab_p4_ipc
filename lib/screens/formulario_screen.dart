@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/registro.dart';
+import '../utils/etiquetas.dart';
+import '../widgets/dialogos.dart';
+import 'resumen_screen.dart';
 
 // Pantalla principal: formulario de inscripción al festival
 class FormularioScreen extends StatefulWidget {
@@ -20,19 +23,6 @@ class _FormularioScreenState extends State<FormularioScreen> {
   String? _tipoEntrada;
   String? _zona;
   bool _aceptaTerminos = false;
-
-  // Textos que se ven en los desplegables
-  final Map<String, String> _nombresTipo = {
-    'general': 'General',
-    'vip': 'VIP',
-    'abono': 'Abono 3 días',
-  };
-  final Map<String, String> _nombresZona = {
-    'pista': 'Pista',
-    'gradaA': 'Grada A',
-    'gradaB': 'Grada B',
-    'palco': 'Palco',
-  };
 
   @override
   void dispose() {
@@ -62,23 +52,37 @@ class _FormularioScreenState extends State<FormularioScreen> {
     return '$dia/$mes/${f.year}';
   }
 
-  void _mostrarMensaje(String texto) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(texto)));
-  }
-
-  void _enviar() {
+  // Se ejecuta al pulsar "Registrarme"
+  Future<void> _enviar() async {
     final camposCorrectos = _formKey.currentState!.validate();
     if (!camposCorrectos) return;
 
     if (_fechaEvento == null) {
-      _mostrarMensaje('Elige la fecha del evento');
+      await mostrarError(context, 'Elige la fecha del evento');
       return;
     }
     if (!_aceptaTerminos) {
-      _mostrarMensaje('Debes aceptar los términos y condiciones');
+      await mostrarError(context, 'Debes aceptar los términos y condiciones');
       return;
     }
-    _mostrarMensaje('Formulario correcto');
+
+    // Guardamos los datos en el modelo
+    final registro = Registro(
+      nombre: _nombreCtrl.text.trim(),
+      email: _emailCtrl.text.trim(),
+      telefono: _telefonoCtrl.text.trim(),
+      fechaEvento: _fechaEvento!,
+      tipoEntrada: _tipoEntrada!,
+      zona: _zona!,
+      aceptaTerminos: _aceptaTerminos,
+    );
+
+    final confirmado = await mostrarConfirmacion(context, registro);
+    if (!confirmado || !mounted) return;
+
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => ResumenScreen(registro: registro)),
+    );
   }
 
   // ---------- Validadores ----------
@@ -183,7 +187,7 @@ class _FormularioScreenState extends State<FormularioScreen> {
                 items: Registro.tiposEntrada
                     .map((clave) => DropdownMenuItem(
                           value: clave,
-                          child: Text(_nombresTipo[clave]!),
+                          child: Text(nombreTipoEntrada(clave)),
                         ))
                     .toList(),
                 onChanged: (valor) => setState(() => _tipoEntrada = valor),
@@ -201,7 +205,7 @@ class _FormularioScreenState extends State<FormularioScreen> {
                 items: Registro.zonas
                     .map((clave) => DropdownMenuItem(
                           value: clave,
-                          child: Text(_nombresZona[clave]!),
+                          child: Text(nombreZona(clave)),
                         ))
                     .toList(),
                 onChanged: (valor) => setState(() => _zona = valor),
